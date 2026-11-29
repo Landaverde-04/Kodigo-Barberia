@@ -41,7 +41,13 @@ def mis_citas(request):
 @require_safe
 def reservar(request):
     """Paso 1: elegir servicio, barbero y fecha; muestra los horarios libres."""
-    form = BuscarHorarioForm(request.GET or None)
+    # El catálogo envía solo el servicio: se preselecciona sin mostrar errores
+    # de barbero/fecha antes de que el cliente busque horarios.
+    buscar = 'fecha' in request.GET or 'barbero' in request.GET
+    form = BuscarHorarioForm(
+        request.GET if buscar else None,
+        initial={'servicio': request.GET.get('servicio')},
+    )
     horarios = None
     if form.is_bound and form.is_valid():
         horarios = obtener_horarios_disponibles(

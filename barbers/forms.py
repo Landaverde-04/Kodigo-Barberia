@@ -1,4 +1,5 @@
 import re
+from datetime import date
 from pathlib import Path
 
 from django import forms
@@ -73,4 +74,9 @@ class FechaAgendaForm(forms.Form):
         valor = (self.data.get('fecha') or '').strip()
         if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', valor):
             raise forms.ValidationError(MENSAJE_FECHA_INVALIDA, code='formato_fecha_invalido')
+        if fecha in (date.min, date.max):
+            raise forms.ValidationError(
+                'Elige una fecha que permita navegar al día anterior y siguiente.',
+                code='fecha_fuera_de_rango',
+            )
         return fecha

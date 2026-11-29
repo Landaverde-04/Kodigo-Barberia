@@ -24,7 +24,7 @@ Estado: las funciones de citas de Samuel ya están implementadas en appointments
 | barbers | /barberos/ | Wilber |
 | dashboard | /panel/ | Wilber |
 
-Los cinco módulos nuevos empiezan con urlpatterns vacío. Un 404 en sus prefijos es esperado hasta implementar sus vistas; no hay enlaces de navegación a funciones inexistentes. Agregar rutas en la app propia sin cambiar las URLs globales.
+Los cinco módulos ya tienen rutas implementadas. El menú compartido ofrece accesos según rol y permisos, sin sustituir las comprobaciones del backend. El catálogo enlaza a appointments:reservar con el parámetro servicio; una selección inicial de servicio no ejecuta todavía la búsqueda de horarios.
 
 La raíz / conserva el inicio privado heredado. Max construye la portada pública en /web/; el usuario coordinará si se desea convertirla después en la raíz. Para un layout público distinto, proponerlo al usuario antes de crear otra plantilla base.
 
@@ -99,7 +99,7 @@ from core.horarios import calcular_fin_validado, validar_duracion
 - obtener_rol(usuario): devuelve uno de los tres nombres; None si no está autenticado/activo. Sin grupo, es Cliente; un superusuario es Administrador. Grupos de negocio múltiples producen PermissionDenied, no una elección arbitraria.
 - es_administrador(usuario): clasificación por rol; is_staff por sí solo no concede ese rol.
 - rol_requerido(*roles): decorador de rol; combinar con login_required y permission_required para una vista privada. Además filtrar propiedad cuando corresponda. Un rol no autoriza consultar citas ajenas.
-- registrar_cliente(*, username, password, first_name='', last_name='', email=''): valida usuario/contraseña, crea una cuenta no privilegiada y la asigna a Cliente. No admite campos de rol/staff/superusuario. Ya existe el servicio; falta el formulario y la vista públicos.
+- registrar_cliente(*, username, password, first_name='', last_name='', email=''): valida usuario/contraseña, crea una cuenta no privilegiada y la asigna a Cliente. No admite campos de rol/staff/superusuario. Servicio integrado con RegistroClienteForm y seguridad:registro (/seguridad/registro/). La vista solo admite identidad y contraseña; siempre crea Cliente. Tras registrarse se solicita login y se conserva next solo si pertenece al mismo host.
 - asignar_rol(*, actor, usuario, rol): solo administrador; conserva un grupo de negocio y crea/reactiva/desactiva el perfil según corresponda dentro de una transacción. Rechaza retirar o desactivar un barbero con citas CONFIRMED. Si se actualizan otros campos de la cuenta, envolver guardado y asignación en una misma atomic, como hacen las vistas de seguridad.
 - calcular_fin_validado(fecha_inicio, duracion_minutos, *, ahora=None): exige fecha consciente de zona horaria, inicio futuro, día abierto, alineación y cita completa en 08:00–17:00; devuelve el fin. Las constantes están en core/horarios.py. Ahora solo se pasa desde pruebas; la reserva usa el tiempo real del servidor.
 - validar_duracion(valor): exige entero positivo múltiplo de 15. Los formularios/modelos de Servicio y Cita ya lo incorporan; existe además una restricción en PostgreSQL.
@@ -123,3 +123,7 @@ Pillow está declarado en requirements.txt. MEDIA_ROOT apunta a media/ y MEDIA_U
 ## Cambiar este contrato
 
 Si falta una función, ruta o requisito, informar al dueño del módulo y al usuario. Registrar propuesta, impacto y respuesta en docs/DECISIONES.md. Mientras no exista respuesta, no cambiar unilateralmente el contrato ni crear una alternativa con otro nombre.
+
+## Integración autorizada el 28 de noviembre de 2026
+
+El usuario autorizó corregir fechas extremas de agenda/panel y conectar las pantallas existentes. FechaAgendaForm (reutilizado por el panel) rechaza los extremos del calendario que impiden navegar al día anterior o siguiente. No cambia el horario de atención ni las reglas de citas. Registro público implementado posteriormente en esta misma integración; las skills siguen pendientes.

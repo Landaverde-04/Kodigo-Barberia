@@ -98,3 +98,31 @@ class UsuarioEditarForm(RolUnicoMixin, forms.ModelForm):
             'email': 'Correo electrónico',
             'is_active': 'Usuario activo',
         }
+
+
+class RegistroClienteForm(UserCreationForm):
+    """Registro público: únicamente identidad y contraseña, sin privilegios."""
+    class Meta:
+        model = Usuario
+        fields = ('username', 'first_name', 'last_name', 'email')
+        labels = {
+            'username': 'Nombre de usuario', 'first_name': 'Nombre',
+            'last_name': 'Apellido', 'email': 'Correo electrónico',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nombre, campo in self.fields.items():
+            campo.widget.attrs['class'] = 'form-control'
+            if nombre in ('password1', 'password2'):
+                campo.widget.attrs['autocomplete'] = 'new-password'
+        self.fields['username'].widget.attrs['autocomplete'] = 'username'
+        self.fields['email'].widget.attrs['autocomplete'] = 'email'
+
+    def save(self):
+        from .services import registrar_cliente
+        return registrar_cliente(
+            username=self.cleaned_data['username'], password=self.cleaned_data['password1'],
+            first_name=self.cleaned_data['first_name'], last_name=self.cleaned_data['last_name'],
+            email=self.cleaned_data['email'],
+        )

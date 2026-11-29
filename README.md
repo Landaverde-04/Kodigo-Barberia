@@ -26,9 +26,11 @@ Antes de pasar tu tarea a una IA, indícale que lea [AGENTS.md](AGENTS.md), los 
 
 ## Estado real
 
-Disponible: login/logout, administración heredada de cuentas/permisos, perfil y contraseñas; marca Distrito Barber; PostgreSQL; modelos Servicio/Barbero/Cita; migraciones; restricciones de integridad y superposición; clasificación de roles, asignación transaccional de barbero, servicio seguro de registro y validación del horario común; inicialización de roles; pruebas automatizadas.
+Disponible: autenticación, cuentas y roles; PostgreSQL y modelos compartidos; catálogo y administración de servicios; portada y catálogo público de barberos; disponibilidad, reserva confirmada, citas propias, historial y cancelación; perfiles de barbero, agenda propia con cancelación/finalización y dashboard administrativo por fecha. El menú ofrece accesos según rol y permisos. El catálogo enlaza con reservas y conserva el servicio elegido al solicitar inicio de sesión.
 
-Pendiente: pantalla pública de registro, portada/catálogo, flujo completo de reservas/disponibilidad/transiciones, agenda del barbero y dashboard. Los modelos y helpers no sustituyen esas funcionalidades. Las cinco apps nuevas tienen URLs globales incluidas y urlpatterns vacío: sus pantallas las construye cada responsable. No hay enlaces ficticios a vistas inexistentes.
+Disponible también: registro público de clientes en `/seguridad/registro/`, accesible desde el sitio público y el login. La cuenta se crea sin privilegios, valida contraseña y nombre de usuario, y permite continuar la reserva después de iniciar sesión.
+
+Pendiente: dos skills con evidencia de uso y preparación final del despliegue. La raíz / conserva el inicio privado; la portada pública está en /web/.
 
 El catálogo se puede cargar desde Django Admin con un superusuario. Allí usuarios, grupos, perfiles y citas se ofrecen en modo consulta para evitar escrituras que omitan reglas. Las cuentas y sus roles se editan desde /seguridad/; la asignación Barbero crea/reactiva el perfil. No se crean superusuarios ni contraseñas predeterminadas.
 
@@ -91,6 +93,30 @@ No subir .env ni compartir sus credenciales. Conservar DEBUG=True y los hosts lo
 Abrir http://127.0.0.1:8000/ e ingresar con la cuenta creada. Django Admin está en /admin/. preparar_roles es idempotente: inicializa los tres grupos y establece la matriz canónica de permisos; no crea cuentas. No ejecutarlo para conservar cambios experimentales de permisos: coordinar antes cualquier modificación de esa matriz.
 
 La migración de appointments instala btree_gist, necesaria para evitar intervalos superpuestos. La cuenta propietaria de la base puede instalar esta extensión trusted. Si falla, consultar permisos/instalación con el equipo; no quitar la operación ni la restricción. Las migraciones anteriores de seguridad se conservan intactas.
+
+## Datos de prueba para empezar
+
+Después de configurar `.env` y ejecutar `migrate`, puedes llenar tu base local sin crear manualmente los servicios, barberos y clientes:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py cargar_datos_prueba
+```
+
+El script es un comando Django ubicado en `core/management/commands/cargar_datos_prueba.py`. Requiere `DEBUG=True`. Si faltan grupos, inicializa los roles canónicos; si ya existen, conserva su configuración. No requiere un superusuario previo.
+
+| Rol | Usuarios | Contraseña inicial |
+|---|---|---|
+| Administrador del sistema | `demo_admin` | `admin` |
+| Barberos | `demo_barbero1`, `demo_barbero2`, `demo_barbero3` | `admin` |
+| Clientes | `demo_cliente1`, `demo_cliente2`, `demo_cliente3` | `admin` |
+
+Son cuentas ficticias para desarrollo local, con correos `@example.invalid`, sin cambio obligatorio de contraseña. `demo_admin` usa el login normal del sistema; no es superusuario ni permite entrar a `/admin/`. Para Django Admin sigue siendo necesario `createsuperuser`.
+
+La carga añade cuatro servicios ficticios (15, 30, 45 y 60 minutos), tres perfiles de barbero y nueve citas: seis confirmadas y tres canceladas, distribuidas en los próximos tres días de lunes a sábado. Reserva en el primer horario disponible y conserva precios y duraciones históricos mediante los servicios de Samuel. No crea citas completadas de forma artificial.
+
+El comando imprime las fechas, horas y cuentas de cada cita. Con `demo_cliente1`, consulta **Mis citas**; con `demo_barbero1`, abre **Mi agenda** en la fecha impresa; con `demo_admin`, consulta **Panel administrativo** en esa misma fecha. En `/web/servicios/` puedes iniciar otra reserva. Las fotos son opcionales y no se cargan imágenes.
+
+Puedes repetir el comando: no duplica los ejemplos existentes ni restablece contraseñas o estados de citas. Conserva tus datos y las cuentas `prueba_*`; si un nombre `demo_*` pertenece a otra cuenta o tiene otro rol/estado, detiene y revierte la carga en lugar de sobrescribirlo. Las fechas de ejemplos ya creados no se mueven al repetir: para una reserva nueva usa la pantalla de reservas. Los precios de estos servicios son ficticios, no una decisión comercial.
 
 ## Actualización y comprobaciones
 
