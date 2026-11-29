@@ -9,6 +9,7 @@ from core.horarios import calcular_fin_validado
 from seguridad.roles import BARBERO, ROLES_NEGOCIO
 from services.models import Servicio
 
+from .models import EstadoCita
 from .services import MAX_MOTIVO
 
 
@@ -94,4 +95,13 @@ class CancelarCitaForm(forms.Form):
         error_messages={'max_length': f'El motivo admite como máximo {MAX_MOTIVO} caracteres.'},
         widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'maxlength': MAX_MOTIVO,
                                      'placeholder': 'Motivo (opcional)'}),
+    )
+
+
+class FiltroCitasForm(forms.Form):
+    estado = forms.ChoiceField(
+        label='Estado', required=False,
+        choices=[('', 'Todos los estados'), *EstadoCita.choices],
+        error_messages={'invalid_choice': 'Selecciona un estado válido.'},
+        widget=forms.Select(attrs={'class': 'form-select'}),
     )

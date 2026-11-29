@@ -1,67 +1,44 @@
 # Distrito Barber
 
-Sistema de una barbería desarrollado por cuatro integrantes en cinco días. Esta entrega prepara la base compartida: modelos, migraciones, estructura, utilidades de seguridad/horario y documentación para trabajar en paralelo. Las funcionalidades de cada módulo se desarrollan a partir de esta base.
+Aplicación web para gestionar una barbería: catálogo público de servicios y barberos, registro de clientes, reservas con confirmación automática, agenda del barbero y panel administrativo.
 
-## Empieza por tu documento
+Desarrollada con Django, PostgreSQL y plantillas HTML con Bootstrap. Incluye dos skills propias para guiar a un agente de IA durante el desarrollo y la revisión de funcionalidades.
 
-| Integrante | Aplicaciones | Documento |
-|---|---|---|
-| Landaverde-04 | seguridad, core y arquitectura | [Tu trabajo](LANDAVERDE-04.md) |
-| Samuel | appointments | [Citas y disponibilidad](SAMUEL.md) |
-| Max | services, website | [Servicios y sitio público](MAX.md) |
-| Wilber | barbers, dashboard | [Barberos, agenda y dashboard](WILBER.md) |
+## Demostración visual
 
-Antes de pasar tu tarea a una IA, indícale que lea [AGENTS.md](AGENTS.md), los documentos comunes y tu archivo individual. Cada tarea incluye un prompt. Ante dudas, incertidumbre o cambios que afecten trabajo ajeno, consultar al equipo antes de implementarlos.
+Consulta las [pruebas de humo con 24 capturas y resultados](docs/evidencias/humo-2026-11-29/INFORME.md). Para verlas sin ejecutar Django, descarga el proyecto y abre [la galería local](docs/evidencias/humo-2026-11-29/galeria.html) en tu navegador. El informe explica las acciones realizadas, cambios en datos y límites de la comprobación.
 
-## Documentación común
+## Funcionalidades
 
-- [Guía corta de GitHub con capturas](GUIA_GITHUB.md).
+| Acceso | Funciones |
+|---|---|
+| Visitante | Consultar servicios, precios, duración y barberos; crear una cuenta de cliente. |
+| Cliente | Consultar disponibilidad, reservar, ver próximas citas e historial, filtrar por estado y cancelar una cita propia antes de su inicio. |
+| Barbero | Editar su descripción/foto, consultar su agenda por fecha y cancelar o completar las citas asignadas. |
+| Administrador | Gestionar cuentas y roles, servicios y perfiles de barbero; consultar citas y estadísticas por fecha. |
 
-- [Instalación Windows paso a paso](docs/INSTALACION_WINDOWS.md).
-- [Decisiones aprobadas y límites](docs/DECISIONES.md).
-- [Modelos y relaciones](docs/MODELOS.md).
-- [Contratos entre módulos](docs/CONTRATOS.md).
-- [Trabajo en equipo y Git](docs/TRABAJO_EN_EQUIPO.md).
-- [CLAUDE.md](CLAUDE.md): entrada a las mismas reglas para Claude.
+Las reservas disponibles se confirman automáticamente. El horario común es de lunes a sábado, de **08:00 a 17:00**, en la zona `America/El_Salvador`, con inicios y duraciones en intervalos de 15 minutos. El barbero asignado o administrador puede cancelar citas confirmadas y completarlas desde su hora de fin.
 
-## Estado real
+Los estados son Confirmada, Cancelada y Completada. PostgreSQL impide superposiciones de citas no canceladas del mismo barbero. Cada reserva conserva el nombre, precio y duración del servicio de ese momento, aunque después se edite el catálogo.
 
-Disponible: autenticación, cuentas y roles; PostgreSQL y modelos compartidos; catálogo y administración de servicios; portada y catálogo público de barberos; disponibilidad, reserva confirmada, citas propias, historial y cancelación; perfiles de barbero, agenda propia con cancelación/finalización y dashboard administrativo por fecha. El menú ofrece accesos según rol y permisos. El catálogo enlaza con reservas y conserva el servicio elegido al solicitar inicio de sesión.
+## Tecnologías y requisitos
 
-Disponible también: registro público de clientes en `/seguridad/registro/`, accesible desde el sitio público y el login. La cuenta se crea sin privilegios, valida contraseña y nombre de usuario, y permite continuar la reserva después de iniciar sesión.
+- Python 3.12.
+- Django 6.0.4 y dependencias fijadas en [requirements.txt](requirements.txt).
+- PostgreSQL 18 para desarrollo local y pruebas.
+- pgAdmin para crear y administrar la base local.
+- Git para descargar el proyecto.
+- Bootstrap 5 para la interfaz; sus recursos se cargan desde CDN.
 
-Pendiente: dos skills con evidencia de uso y preparación final del despliegue. La raíz / conserva el inicio privado; la portada pública está en /web/.
+El entorno local y la base de datos se configuran por separado. `.venv/` contiene Python y librerías; `.env` contiene variables de configuración y credenciales. Ambos están excluidos de Git.
 
-El catálogo se puede cargar desde Django Admin con un superusuario. Allí usuarios, grupos, perfiles y citas se ofrecen en modo consulta para evitar escrituras que omitan reglas. Las cuentas y sus roles se editan desde /seguridad/; la asignación Barbero crea/reactiva el perfil. No se crean superusuarios ni contraseñas predeterminadas.
+## Instalación local en Windows
 
-## Estructura
+Para instrucciones con más detalle, consulta la [guía de instalación](docs/INSTALACION_WINDOWS.md).
 
-```text
-distrito_barber/  configuración y rutas generales — usuario
-core/             ModeloBase, horario, identidad y layout — usuario
-seguridad/        Usuario, roles, autenticación y permisos — usuario
-services/         Servicio y catálogo — Max
-website/          sitio público, sin tablas propias — Max
-appointments/     Cita, disponibilidad y transiciones — Samuel
-barbers/          Barbero y agenda propia — Wilber
-dashboard/        consultas administrativas, sin tablas propias — Wilber
-docs/             decisiones, contratos, instalación y tareas
-```
+### 1. Descargar e instalar dependencias
 
-Usuario único: seguridad.Usuario. No crear accounts.User ni una tabla Cliente. Las apps conservan los nombres distribuidos; los modelos/campos/funciones nuevos siguen el español sin tildes de la plantilla.
-
-## Acuerdos básicos
-
-- Grupos fijos: Cliente, Barbero y Administrador. Superusuario equivale a administrador; is_staff por sí solo no es rol del negocio.
-- Horario común: lunes a sábado, 08:00–17:00, zona America/El_Salvador; comienzos y duraciones en intervalos de 15 minutos.
-- Reserva disponible: CONFIRMED automáticamente. Solo se pasa a CANCELLED o COMPLETED.
-- Cliente cancela su cita antes del inicio. Barbero asignado/admin cancelan confirmadas y completan a partir de la hora de fin.
-- Precio/duración/nombre se conservan en la cita al reservar. No recalcular históricos al editar el catálogo.
-- PostgreSQL local; Render se prepara al final.
-
-## Instalación rápida (PowerShell)
-
-Para principiantes, seguir la guía detallada enlazada arriba. Aquí se asumen Python 3.12 y PostgreSQL 18 instalados.
+Abre PowerShell y ejecuta:
 
 ```powershell
 git clone https://github.com/Landaverde-04/Kodigo-Barberia.git
@@ -70,69 +47,192 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-En pgAdmin, conectar al servidor local como postgres. En Login/Group Roles → Create → Login/Group Role, crear barberia, asignarle una contraseña y activar Can login? y Create databases? (para pruebas locales). Mantener Superuser? y Create roles? en No. En Databases → Create → Database, crear distrito_barber y seleccionar Owner: barberia.
+Los comandos siguientes se ejecutan desde la raíz del proyecto, donde está `manage.py`. Se usa directamente el Python del entorno, sin necesidad de activarlo.
 
-La guía detallada explica cada pestaña, valor y comprobación. Si el usuario o la base ya existen, revisar sus propiedades; no borrarlos ni recrearlos.
+### 2. Crear la base con pgAdmin
 
-En PowerShell, copiar .env.example a .env solo si todavía no existe. Completar SECRET_KEY y DATABASE_URL con los valores de tu equipo. Generar una clave con:
+Conecta a tu servidor PostgreSQL local como `postgres`:
+
+1. En **Login/Group Roles → Create → Login/Group Role**, crea el usuario `barberia` y asigna una contraseña.
+2. En **Privileges**, activa **Can login?** y **Create databases?**. Este último permiso permite que Django cree su base temporal de pruebas. Mantén **Superuser?** y **Create roles?** desactivados.
+3. En **Databases → Create → Database**, crea `distrito_barber` con **Owner: barberia**.
+
+Si el usuario o la base ya existen, utiliza sus datos actuales sin borrarlos. Las migraciones instalan la extensión `btree_gist` para la restricción contra reservas superpuestas; la cuenta propietaria debe poder instalarla.
+
+### 3. Configurar las variables de entorno
+
+Copia el archivo de ejemplo solo si todavía no tienes `.env`:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Genera una clave para Django:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
-No subir .env ni compartir sus credenciales. Conservar DEBUG=True y los hosts locales para desarrollo.
+Edita `.env` y completa los valores:
+
+```dotenv
+DEBUG=True
+SECRET_KEY=PEGA_AQUI_LA_CLAVE_GENERADA
+ALLOWED_HOSTS=localhost,127.0.0.1
+NOMBRE_BARBERIA=Distrito Barber
+DATABASE_URL=postgresql://barberia:TU_PASSWORD@127.0.0.1:5432/distrito_barber
+```
+
+Usa la contraseña asignada en pgAdmin. Los caracteres reservados de una URL deben codificarse dentro de la contraseña; por ejemplo, `@` se representa como `%40`. `.env.example` contiene la plantilla completa. No publiques tu `.env` ni sus credenciales.
+
+### 4. Preparar el sistema
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py preparar_roles
-.\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Abrir http://127.0.0.1:8000/ e ingresar con la cuenta creada. Django Admin está en /admin/. preparar_roles es idempotente: inicializa los tres grupos y establece la matriz canónica de permisos; no crea cuentas. No ejecutarlo para conservar cambios experimentales de permisos: coordinar antes cualquier modificación de esa matriz.
+`preparar_roles` inicializa Cliente, Barbero y Administrador con sus permisos canónicos. No crea cuentas. Repetirlo restablece esa matriz de permisos, por lo que no debe usarse para conservar personalizaciones manuales de los grupos.
 
-La migración de appointments instala btree_gist, necesaria para evitar intervalos superpuestos. La cuenta propietaria de la base puede instalar esta extensión trusted. Si falla, consultar permisos/instalación con el equipo; no quitar la operación ni la restricción. Las migraciones anteriores de seguridad se conservan intactas.
+### 5. Cargar datos de demostración
 
-## Datos de prueba para empezar
-
-Después de configurar `.env` y ejecutar `migrate`, puedes llenar tu base local sin crear manualmente los servicios, barberos y clientes:
+Para empezar con servicios, barberos, clientes y citas disponibles:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py cargar_datos_prueba
 ```
 
-El script es un comando Django ubicado en `core/management/commands/cargar_datos_prueba.py`. Requiere `DEBUG=True`. Si faltan grupos, inicializa los roles canónicos; si ya existen, conserva su configuración. No requiere un superusuario previo.
+La carga requiere `DEBUG=True` y está implementada en [cargar_datos_prueba.py](core/management/commands/cargar_datos_prueba.py). Incluye:
+
+- Cuatro servicios ficticios de 15, 30, 45 y 60 minutos, con precios de ejemplo.
+- Tres perfiles de barbero y tres clientes.
+- Una cuenta administradora del negocio.
+- Nueve citas iniciales: seis confirmadas y tres canceladas, distribuidas en los próximos tres días de lunes a sábado.
 
 | Rol | Usuarios | Contraseña inicial |
 |---|---|---|
-| Administrador del sistema | `demo_admin` | `admin` |
-| Barberos | `demo_barbero1`, `demo_barbero2`, `demo_barbero3` | `admin` |
-| Clientes | `demo_cliente1`, `demo_cliente2`, `demo_cliente3` | `admin` |
+| Administrador | `demo_admin` | `admin` |
+| Barbero | `demo_barbero1`, `demo_barbero2`, `demo_barbero3` | `admin` |
+| Cliente | `demo_cliente1`, `demo_cliente2`, `demo_cliente3` | `admin` |
 
-Son cuentas ficticias para desarrollo local, con correos `@example.invalid`, sin cambio obligatorio de contraseña. `demo_admin` usa el login normal del sistema; no es superusuario ni permite entrar a `/admin/`. Para Django Admin sigue siendo necesario `createsuperuser`.
+Son cuentas locales ficticias con correos `@example.invalid`. El comando imprime las fechas y horas de las citas; usa esas fechas para consultar la agenda y el panel. Las imágenes son opcionales y no se cargan fotos de ejemplo.
 
-La carga añade cuatro servicios ficticios (15, 30, 45 y 60 minutos), tres perfiles de barbero y nueve citas: seis confirmadas y tres canceladas, distribuidas en los próximos tres días de lunes a sábado. Reserva en el primer horario disponible y conserva precios y duraciones históricos mediante los servicios de Samuel. No crea citas completadas de forma artificial.
+La carga puede repetirse: conserva contraseñas, estados y fechas de ejemplos existentes y no los duplica. No elimina datos anteriores. Si encuentra un nombre de cuenta demo ocupado con otra identidad o rol, detiene y revierte la carga. No desplaza las citas antiguas a nuevas fechas al repetirla.
 
-El comando imprime las fechas, horas y cuentas de cada cita. Con `demo_cliente1`, consulta **Mis citas**; con `demo_barbero1`, abre **Mi agenda** en la fecha impresa; con `demo_admin`, consulta **Panel administrativo** en esa misma fecha. En `/web/servicios/` puedes iniciar otra reserva. Las fotos son opcionales y no se cargan imágenes.
+`demo_admin` entra por el login normal de la aplicación; no es superusuario y no permite acceder a Django Admin. Para usar `/admin/`, crea aparte un superusuario:
 
-Puedes repetir el comando: no duplica los ejemplos existentes ni restablece contraseñas o estados de citas. Conserva tus datos y las cuentas `prueba_*`; si un nombre `demo_*` pertenece a otra cuenta o tiene otro rol/estado, detiene y revierte la carga en lugar de sobrescribirlo. Las fechas de ejemplos ya creados no se mueven al repetir: para una reserva nueva usa la pantalla de reservas. Los precios de estos servicios son ficticios, no una decisión comercial.
+```powershell
+.\.venv\Scripts\python.exe manage.py createsuperuser
+```
 
-## Actualización y comprobaciones
+También puedes omitir los datos demo y crear las cuentas y servicios desde las pantallas administrativas usando un superusuario. El registro público siempre crea clientes y aplica validación de contraseñas; las cuentas de demostración no representan esa política de registro.
 
-Después de incorporar una actualización coordinada, instalar requirements.txt y aplicar migrate. No ejecutar makemigrations solo por descargar código.
+### 6. Ejecutar
+
+```powershell
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+Abre el [sitio público](http://127.0.0.1:8000/web/) o [inicia sesión](http://127.0.0.1:8000/seguridad/login/). El menú privado ofrece accesos según el rol y sus permisos. Para detener el servidor, presiona `Ctrl+C` en la terminal.
+
+## Pantallas y rutas
+
+| Pantalla | Ruta | Acceso |
+|---|---|---|
+| Portada | `/web/` | Público |
+| Catálogo de servicios | `/web/servicios/` | Público |
+| Catálogo de barberos | `/web/barberos/` | Público |
+| Crear cuenta | `/seguridad/registro/` | Visitante |
+| Iniciar sesión | `/seguridad/login/` | Público |
+| Inicio privado | `/` | Sesión iniciada |
+| Mis citas e historial | `/citas/` | Cliente |
+| Reservar | `/citas/reservar/` | Cliente |
+| Agenda propia | `/barberos/agenda/` | Barbero |
+| Perfil del barbero | `/barberos/mi-perfil/` | Barbero |
+| Gestión de servicios | `/servicios/` | Administrador |
+| Gestión de barberos | `/barberos/` | Administrador |
+| Gestión de cuentas | `/seguridad/usuarios/` | Administrador |
+| Panel administrativo | `/panel/` | Administrador |
+| Django Admin | `/admin/` | Superusuario o staff con los permisos correspondientes |
+
+Las vistas privadas comprueban permisos además del rol. Desde el catálogo, **Reservar este servicio** conserva el servicio seleccionado al pedir inicio de sesión. Un visitante puede crear su cuenta y después continuar con la reserva.
+
+## Skills propias
+
+Las skills guían al agente de IA que desarrolla y revisa el proyecto; no son un chatbot integrado en la aplicación. Están organizadas en `.github/skills/` siguiendo el formato [Agent Skills](https://agentskills.io/specification).
+
+| Skill | Ubicación | Propósito |
+|---|---|---|
+| Desarrollo de módulos | [SKILL.md](.github/skills/desarrollar-modulos-barberia/SKILL.md) | Implementar funciones reutilizando contratos, modelos y servicios; validar permisos y consultar incertidumbres. |
+| QA de barbería | [SKILL.md](.github/skills/qa-barberia/SKILL.md) | Revisar cambios con una matriz de riesgos y producir hallazgos y resultados verificables. |
+
+La de desarrollo incluye [ejemplos](.github/skills/desarrollar-modulos-barberia/references/ejemplos.md) y una [guía de evidencia](.github/skills/desarrollar-modulos-barberia/references/evidencia.md). La de QA incluye una [matriz de revisión](.github/skills/qa-barberia/references/matriz.md).
+
+Para utilizarlas, selecciónalas si tu herramienta las detecta o solicita su lectura explícita:
+
+```text
+Lee y aplica .github/skills/desarrollar-modulos-barberia/SKILL.md
+para implementar [función solicitada].
+```
+
+```text
+Lee y aplica .github/skills/qa-barberia/SKILL.md
+para revisar [cambio o flujo solicitado].
+```
+
+La detección automática de `.github/skills/` depende de la herramienta. La [evidencia de uso real](docs/evidencias/2026-11-29-skills-filtro-citas.md) documenta la aplicación de ambas al filtro por estado de Mis citas: ocho pruebas nuevas y once existentes aprobadas, con carga por lectura explícita. Detalla alcance, comandos y limitaciones.
+
+## Estructura del proyecto
+
+```text
+.github/skills/     Skills y recursos para el agente de IA
+distrito_barber/    Configuración Django y rutas generales
+core/              Utilidades comunes, identidad, navegación y comandos de datos
+seguridad/         Usuarios, registro, autenticación, roles y permisos
+services/          Modelo y administración del catálogo de servicios
+website/           Portada y catálogos públicos
+appointments/      Reservas, disponibilidad, historial y transiciones de citas
+barbers/           Perfiles y agenda privada del barbero
+dashboard/         Consultas y resumen administrativo
+docs/              Instalación, modelos, contratos y evidencia
+media/             Imágenes locales subidas; excluidas de Git
+manage.py          Comandos Django
+requirements.txt   Dependencias fijadas
+.env.example       Plantilla de configuración local
+```
+
+## Comprobaciones y pruebas
+
+Con PostgreSQL en ejecución y `.env` configurado:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
-.\.venv\Scripts\python.exe manage.py test
-git diff --check
+.\.venv\Scripts\python.exe manage.py test --noinput
 ```
 
-Las pruebas usan PostgreSQL y crean/destruyen su propia base temporal. No borrar migraciones o datos de otros compañeros. La instalación no importa automáticamente información desde SQLite.
+Django crea y destruye una base temporal de pruebas; el usuario de PostgreSQL necesita permiso para crear bases. Las comprobaciones de integridad y concurrencia utilizan PostgreSQL. No hace falta cargar datos demo para ejecutar los tests.
 
-## Imágenes y despliegue
+Para comprobar específicamente el filtro por estado:
 
-Las imágenes locales van a media/ y se sirven bajo /media/ únicamente con DEBUG=True. media/, .venv/ y .env están ignorados por Git. La marca se configura con NOMBRE_BARBERIA; el sello del inicio contiene además las palabras DISTRITO/BARBER.
+```powershell
+.\.venv\Scripts\python.exe manage.py test appointments.tests_filtro --noinput
+```
 
-Render y la persistencia de imágenes en producción se prepararán al final. No añadir archivos ni dependencias de despliegue en esta etapa.
+Para actualizar una instalación existente, descarga los cambios y ejecuta:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+```
+
+## Documentación y alcance
+
+- [Instalación detallada en Windows y pgAdmin](docs/INSTALACION_WINDOWS.md).
+- [Modelos y relaciones](docs/MODELOS.md).
+- [Contratos e interfaces entre módulos](docs/CONTRATOS.md).
+- [Decisiones y reglas del negocio](docs/DECISIONES.md).
+- [Evidencia de aplicación de las skills](docs/evidencias/2026-11-29-skills-filtro-citas.md).
+
+La marca se configura con `NOMBRE_BARBERIA`; algunos sellos decorativos contienen el texto Distrito Barber en sus plantillas. Las imágenes se almacenan en `media/` y Django las sirve localmente con `DEBUG=True`. La configuración de despliegue y persistencia de imágenes en producción está pendiente. El alcance actual no incluye pagos, notificaciones ni horarios individuales por barbero.

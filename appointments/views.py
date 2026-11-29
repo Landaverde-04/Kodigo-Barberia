@@ -10,7 +10,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from seguridad.roles import CLIENTE, rol_requerido
 
-from .forms import BuscarHorarioForm, CancelarCitaForm, ConfirmarReservaForm
+from .forms import BuscarHorarioForm, CancelarCitaForm, ConfirmarReservaForm, FiltroCitasForm
 from .models import Cita, EstadoCita
 from .selectors import obtener_citas_cliente, obtener_horarios_disponibles
 from .services import cancelar_cita, reservar_cita
@@ -26,12 +26,20 @@ def _mensajes(error):
 @require_safe
 def mis_citas(request):
     citas = obtener_citas_cliente(actor=request.user)
+    filtro = FiltroCitasForm(request.GET)
+    if filtro.is_valid():
+        estado = filtro.cleaned_data['estado']
+        if estado:
+            citas = citas.filter(estado=estado)
+    else:
+        # Un filtro inválido muestra el error sin devolver resultados ambiguos.
+        citas = citas.none()
     ahora = timezone.now()
     proximas = citas.filter(estado=EstadoCita.CONFIRMADA, fecha_fin__gt=ahora)
     historial = citas.exclude(pk__in=proximas.values('pk')).order_by('-fecha_inicio', '-pk')
     return render(request, 'appointments/mis_citas.html', {
         'proximas': proximas, 'historial': historial, 'ahora': ahora,
-        'form_cancelar': CancelarCitaForm(),
+        'form_cancelar': CancelarCitaForm(), 'filtro': filtro,
     })
 
 
