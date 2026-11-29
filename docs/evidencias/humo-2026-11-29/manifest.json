@@ -1,0 +1,175 @@
+{
+  "fecha": "2026-11-29",
+  "zona_horaria": "America/El_Salvador",
+  "base_git": "315f79044610738ec854900375fcbc6c934f41b8",
+  "capturas": [
+    {
+      "archivo": "capturas/01-portada.jpg",
+      "titulo": "Visitante · Portada",
+      "resultado": "Se abrió /web/ sin sesión. La portada muestra identidad y accesos a servicios, barberos, registro y login.",
+      "sha256": "2a0f0a804eb7fc5ffb616b7e04da5a61ca0072c369a852f945860256c89b0b95",
+      "bytes": 18720
+    },
+    {
+      "archivo": "capturas/02-catalogo-servicios.jpg",
+      "titulo": "Visitante · Servicios",
+      "resultado": "Se consultaron servicios públicos con precio y duración; las imágenes ausentes no impiden mostrar el catálogo.",
+      "sha256": "f643f7adc760f5c82649b33e33a65bff8c7b40eb6921a6b166da244d2cb17589",
+      "bytes": 59939
+    },
+    {
+      "archivo": "capturas/03-barberos-publicos.jpg",
+      "titulo": "Visitante · Barberos",
+      "resultado": "Se consultaron los perfiles públicos Alex, Bruno y Carlos Demo y el perfil de prueba existente.",
+      "sha256": "1060ca5e8fb64eb963bfe4a9f9df1702e36d8b5b31bed49cb913095ad1d89aa1",
+      "bytes": 27546
+    },
+    {
+      "archivo": "capturas/04-login-reserva.jpg",
+      "titulo": "Visitante · Protección de la reserva",
+      "resultado": "Al elegir Corte clásico desde el catálogo se solicitó login conservando el destino y el servicio. La captura se tomó antes de introducir credenciales.",
+      "sha256": "a9c312b3aa667ba9ef0e7316edcf7f7fa6c082f4dc4e99adcf9f42e40625e433",
+      "bytes": 26968
+    },
+    {
+      "archivo": "capturas/05-servicio-preseleccionado.jpg",
+      "titulo": "Cliente · Continuidad del flujo",
+      "resultado": "Con demo_cliente1 se inició sesión y la pantalla conservó Demo · Corte clásico, 8 USD y 30 minutos.",
+      "sha256": "70bbc23d0a69e37f1f33348426e31a5944bb098781afca0cf66bbf845ce94887",
+      "bytes": 20115
+    },
+    {
+      "archivo": "capturas/06-horarios-disponibles.jpg",
+      "titulo": "Cliente · Disponibilidad",
+      "resultado": "Para Alex Demo el 30/11/2026, la cita existente de 08:00 bloquea 08:00 y 08:15; 09:00 está disponible.",
+      "sha256": "ab12acbb5c5e9d3f60a1c21f8316fd265bc6b873b09ad23e4b587c74f2c47b63",
+      "bytes": 56964
+    },
+    {
+      "archivo": "capturas/07-resumen-reserva.jpg",
+      "titulo": "Cliente · Resumen",
+      "resultado": "Se seleccionó 09:00. El resumen muestra 30/11/2026, 09:00–09:30, Alex Demo, Corte clásico y precio de 8 USD.",
+      "sha256": "210bc98c490b208f55e2cea6eb9fa669b0420a9130e08107ee40a41710acb286",
+      "bytes": 17772
+    },
+    {
+      "archivo": "capturas/08-cita-confirmada.jpg",
+      "titulo": "Cliente · Confirmación automática",
+      "resultado": "Se pulsó Confirmar reserva. Se creó la cita 11 como Confirmada y se mostró el mensaje Tu cita quedó confirmada.",
+      "sha256": "f9cb26ef283a528d94e00d12abaff9caa782953053e94bd39af3e84389c5c9c2",
+      "bytes": 16721
+    },
+    {
+      "archivo": "capturas/09-horario-ocupado.jpg",
+      "titulo": "Cliente · Horario bloqueado",
+      "resultado": "Se volvió a consultar la misma combinación. La opción 09:00 ya no aparece; el recuento del control de esa hora fue 0.",
+      "sha256": "c3eb6a63cb5b3bb77024af75fb277ff26e4f91d78a4f9a93532ae4dba47c0090",
+      "bytes": 53924
+    },
+    {
+      "archivo": "capturas/10-agenda-barbero.jpg",
+      "titulo": "Barbero · Agenda por fecha",
+      "resultado": "Se inició sesión como demo_barbero1 y se navegó al 30/11/2026. La agenda contiene la nueva cita de Corte clásico a las 09:00, además de datos anteriores.",
+      "sha256": "c60206317d4f65e9f46ed47c06ad6aac8524a4b83b5b4a8ee87000c4376893b2",
+      "bytes": 41374
+    },
+    {
+      "archivo": "capturas/11-finalizacion-anticipada-rechazada.jpg",
+      "titulo": "Barbero · Regla de finalización",
+      "resultado": "Se intentó completar la cita 11 antes de su fin. El sistema respondió: La cita se puede completar cuando llegue su hora de fin.",
+      "sha256": "e4eeb29b3852fe0284409336d76066b13036920f57deb586cbf2dd9b959f6d65",
+      "bytes": 32059
+    },
+    {
+      "archivo": "capturas/12-cancelacion-barbero.jpg",
+      "titulo": "Barbero · Cancelación",
+      "resultado": "Se canceló la cita 11 desde su agenda con un motivo ficticio. Se mostró La cita fue cancelada y el estado pasó a Cancelada sin borrar el registro.",
+      "sha256": "e17e6103d1ba5e2f848909e2faf6d3443ca68e881f8ed9746aa1e8e33fdc6470",
+      "bytes": 30447
+    },
+    {
+      "archivo": "capturas/13-perfil-barbero.jpg",
+      "titulo": "Barbero · Perfil privado",
+      "resultado": "Se abrió el perfil propio, mostrando nombre, descripción y formulario de foto opcional. No se editó ni subió una foto en esta ejecución.",
+      "sha256": "4c874cb5b93613f09a502d35755d3ca8dcccef601802297902f898343ebc3dbf",
+      "bytes": 29138
+    },
+    {
+      "archivo": "capturas/14-historial-filtrado.jpg",
+      "titulo": "Cliente · Historial y filtro",
+      "resultado": "Se volvió a iniciar sesión como demo_cliente1. Al filtrar Cancelada, la nueva cita aparece en el historial con ese estado.",
+      "sha256": "c67172bfd160445960e139685788261969a369da4b886ce848aa533109ed0de1",
+      "bytes": 35132
+    },
+    {
+      "archivo": "capturas/15-horario-liberado.jpg",
+      "titulo": "Cliente · Disponibilidad recuperada",
+      "resultado": "Tras cancelar, se consultó la misma fecha y servicio: 09:00 vuelve a aparecer. El recuento del control fue 1.",
+      "sha256": "ab12acbb5c5e9d3f60a1c21f8316fd265bc6b873b09ad23e4b587c74f2c47b63",
+      "bytes": 56964
+    },
+    {
+      "archivo": "capturas/16-cliente-sin-acceso-panel.jpg",
+      "titulo": "Cliente · Acceso administrativo rechazado",
+      "resultado": "Con sesión Cliente se abrió /panel/ directamente. La aplicación mostró Acceso denegado y No tienes permiso para ver esta página.",
+      "sha256": "df3c9bae516df8350a1bebe45e28a3acd35f593ed8332a03dd623e0bfcdd9b1c",
+      "bytes": 17434
+    },
+    {
+      "archivo": "capturas/17-dashboard-fecha.jpg",
+      "titulo": "Administrador · Resumen por fecha",
+      "resultado": "Con demo_admin se consultó 30/11/2026: cinco citas, tres confirmadas y dos canceladas, incluyendo datos anteriores y la cita de esta prueba. Los conteos de cuentas son globales.",
+      "sha256": "3e469a69ab21e258ccb4641e485248ea4aeda450f04e142f5203dfe10580653a",
+      "bytes": 110387
+    },
+    {
+      "archivo": "capturas/18-administrar-servicios.jpg",
+      "titulo": "Administrador · Catálogo privado",
+      "resultado": "Se abrió la administración del catálogo con accesos de creación, edición y activación/desactivación.",
+      "sha256": "8fd0434592c4b7c3a4aa1c729b7118abd869b4518b15fa2ae3e333c1a66d82d7",
+      "bytes": 39227
+    },
+    {
+      "archivo": "capturas/19-servicio-creado.jpg",
+      "titulo": "Administrador · Crear servicio",
+      "resultado": "Desde Nuevo servicio se guardó Humo visual 29-11-2026, precio 7 USD y duración 30 minutos. Se mostró Servicio creado correctamente.",
+      "sha256": "d19df07eaf8e3cf0f8ce195c74d2c13689c133d8558c67a98db7fcc023e6efc0",
+      "bytes": 36580
+    },
+    {
+      "archivo": "capturas/20-servicio-desactivado.jpg",
+      "titulo": "Administrador · Baja lógica",
+      "resultado": "Se desactivó solo el nuevo servicio de humo. Se conservó en la lista como Inactivo y se mostró Servicio desactivado.",
+      "sha256": "b2add1f0864bea9ed5848333c469ea8039f6237624110acdba7464828fc467c4",
+      "bytes": 35914
+    },
+    {
+      "archivo": "capturas/21-catalogo-sin-inactivos.jpg",
+      "titulo": "Público · Oferta activa",
+      "resultado": "Se abrió el catálogo después de la baja: el servicio de humo ya no aparece. El recuento de su encabezado fue 0.",
+      "sha256": "b9dd77c2f7015c7b8b7f72e8d9c703447009e0042b8ac2938467a48b28a21a39",
+      "bytes": 42573
+    },
+    {
+      "archivo": "capturas/22-administrar-barberos.jpg",
+      "titulo": "Administrador · Perfiles registrados",
+      "resultado": "Se consultó el listado de barberos con estado y acceso a editar perfiles; no se cambiaron roles ni perfiles.",
+      "sha256": "e37cf7c6859d9837179f6d435032a3f69f101788bb3b6d41ef0b346db8e3e944",
+      "bytes": 40742
+    },
+    {
+      "archivo": "capturas/23-registro-publico.jpg",
+      "titulo": "Visitante · Registro",
+      "resultado": "Después de cerrar sesión se abrió Crear cuenta. La pantalla ofrece identidad y contraseña, sin opciones de rol o privilegios.",
+      "sha256": "abcbb69d26e5b59dde53499a38403fb4e0ff2adbb1b2d5b3363026ebbcc61e47",
+      "bytes": 47732
+    },
+    {
+      "archivo": "capturas/24-registro-validacion.jpg",
+      "titulo": "Visitante · Campos obligatorios",
+      "resultado": "Se envió el registro vacío: mostró errores por usuario y contraseñas obligatorios, sin crear una cuenta.",
+      "sha256": "1d9463bea07ceedc7f690bc7c5cbc7f18338ed6a00326c4f6caa6fcfe73d06e3",
+      "bytes": 54414
+    }
+  ]
+}

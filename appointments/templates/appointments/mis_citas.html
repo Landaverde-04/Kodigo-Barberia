@@ -7,6 +7,24 @@
     <a href="{% url 'appointments:reservar' %}" class="btn btn-primary"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Reservar cita</a>
 </div>
 
+<form method="get" action="{% url 'appointments:mis_citas' %}" class="card card-body mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="{{ filtro.estado.id_for_label }}" class="form-label">{{ filtro.estado.label }}</label>
+            {{ filtro.estado }}
+            {% if filtro.estado.errors %}<div class="text-danger mt-1" role="alert">{{ filtro.estado.errors }}</div>{% endif %}
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+            <a href="{% url 'appointments:mis_citas' %}" class="btn btn-outline-secondary">Limpiar filtro</a>
+        </div>
+    </div>
+    <p class="small text-secondary mt-2 mb-0">El filtro se aplica a próximas citas y al historial.</p>
+</form>
+{% if not filtro.errors and not proximas and not historial %}
+<p class="alert alert-info" role="status">No hay citas que coincidan con la selección.</p>
+{% endif %}
+
 <h2 class="h5 mb-3">Próximas</h2>
 {% if proximas %}
 <ul class="list-unstyled d-grid gap-3 mb-5">
