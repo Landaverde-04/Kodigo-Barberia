@@ -274,6 +274,14 @@ class AgendaBarberoTests(TestCase):
             barbero_id=cls.otro_perfil.pk, fecha_inicio=cls.inicio,
         )
 
+    def test_fechas_extremas_muestran_error_sin_fallar(self):
+        self.client.force_login(self.usuario_barbero)
+        for fecha in ('0001-01-01', '9999-12-31'):
+            with self.subTest(fecha=fecha):
+                respuesta = self.client.get(reverse('barbers:agenda'), {'fecha': fecha})
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertTrue(respuesta.context['form'].errors)
+
     def test_acceso_privado_por_rol(self):
         url = reverse('barbers:agenda')
         self.assertRedirects(self.client.get(url), f"{reverse('seguridad:login')}?next={url}")

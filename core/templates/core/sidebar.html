@@ -27,6 +27,69 @@
                 </a>
             </li>
 
+            <li class="nav-item">
+                <a href="{% url 'website:portada' %}" class="nav-link sidebar-link d-flex align-items-center gap-2 rounded px-3 py-2">
+                    <i class="bi bi-shop flex-shrink-0" aria-hidden="true"></i>
+                    <span class="sidebar-label">Sitio público</span>
+                </a>
+            </li>
+            {% if nav_cliente and perms.appointments.add_cita %}
+            <li class="nav-item">
+                <a href="{% url 'appointments:reservar' %}" class="nav-link sidebar-link d-flex align-items-center gap-2 rounded px-3 py-2">
+                    <i class="bi bi-calendar-plus flex-shrink-0" aria-hidden="true"></i>
+                    <span class="sidebar-label">Reservar cita</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if nav_cliente and perms.appointments.view_cita %}
+            <li class="nav-item">
+                <a href="{% url 'appointments:mis_citas' %}" class="nav-link sidebar-link d-flex align-items-center gap-2 rounded px-3 py-2">
+                    <i class="bi bi-calendar-check flex-shrink-0" aria-hidden="true"></i>
+                    <span class="sidebar-label">Mis citas</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if nav_barbero and perms.appointments.view_cita %}
+            <li class="nav-item">
+                <a href="{% url 'barbers:agenda' %}" class="nav-link sidebar-link d-flex align-items-center gap-2 rounded px-3 py-2">
+                    <i class="bi bi-calendar-week flex-shrink-0" aria-hidden="true"></i>
+                    <span class="sidebar-label">Mi agenda</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if nav_barbero %}
+            <li class="nav-item">
+                <a href="{% url 'barbers:mi_perfil' %}" class="nav-link sidebar-link d-flex align-items-center gap-2 rounded px-3 py-2">
+                    <i class="bi bi-person-badge flex-shrink-0" aria-hidden="true"></i>
+                    <span class="sidebar-label">Mi perfil de barbero</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if nav_administrador and perms.seguridad.view_usuario and perms.appointments.view_cita %}
+            <li class="nav-item">
+                <a href="{% url 'dashboard:panel' %}" class="nav-link sidebar-link d-flex align-items-center gap-2 rounded px-3 py-2">
+                    <i class="bi bi-speedometer2 flex-shrink-0" aria-hidden="true"></i>
+                    <span class="sidebar-label">Panel administrativo</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if nav_administrador and perms.services.view_servicio %}
+            <li class="nav-item">
+                <a href="{% url 'services:lista_servicios' %}" class="nav-link sidebar-link d-flex align-items-center gap-2 rounded px-3 py-2">
+                    <i class="bi bi-scissors flex-shrink-0" aria-hidden="true"></i>
+                    <span class="sidebar-label">Administrar servicios</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if nav_administrador and perms.barbers.view_barbero %}
+            <li class="nav-item">
+                <a href="{% url 'barbers:lista_barberos' %}" class="nav-link sidebar-link d-flex align-items-center gap-2 rounded px-3 py-2">
+                    <i class="bi bi-people flex-shrink-0" aria-hidden="true"></i>
+                    <span class="sidebar-label">Administrar barberos</span>
+                </a>
+            </li>
+            {% endif %}
+
             {# Seccion Seguridad: solo se muestra si tiene acceso a al menos un item #}
             {% if perms.seguridad.view_usuario or perms.auth.view_group %}
             <li class="sidebar-seccion mt-3 mb-1 px-3">

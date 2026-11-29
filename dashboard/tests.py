@@ -80,6 +80,14 @@ class PanelAdministrativoTests(TestCase):
             barbero_id=cls.perfil.pk, fecha_inicio=cls.instante(cls.otra_fecha, 9),
         )
 
+    def test_fechas_extremas_muestran_error_sin_fallar(self):
+        self.client.force_login(self.admin)
+        for fecha in ('0001-01-01', '9999-12-31'):
+            with self.subTest(fecha=fecha):
+                respuesta = self.client.get(reverse('dashboard:panel'), {'fecha': fecha})
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertTrue(respuesta.context['form'].errors)
+
     def test_acceso_solo_para_administrador(self):
         url = reverse('dashboard:panel')
         self.assertRedirects(self.client.get(url), f"{reverse('seguridad:login')}?next={url}")

@@ -6,14 +6,19 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
 from django.contrib.auth.models import Group, Permission
 from django.db.models import Count
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.db.models.deletion import ProtectedError
 from django.core.exceptions import PermissionDenied, ValidationError
 
 from .roles import ADMINISTRADOR, CLIENTE, rol_requerido
 from .services import asignar_rol
 from django.contrib import messages
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
+from django.utils.http import urlencode, url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_http_methods
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.cache import never_cache
+from .forms import RegistroClienteForm
 
 from .models import Usuario
 from .forms import UsuarioCrearForm, UsuarioEditarForm, RolForm, ResetearPasswordForm, APPS_NEGOCIO, PERMISOS_NEGOCIO
@@ -225,3 +230,40 @@ class CambiarPasswordView(LoginRequiredMixin, PasswordChangeView):
         self.request.user.save(update_fields=['debe_cambiar_password'])
         messages.success(self.request, 'Contraseña actualizada correctamente.')
         return super().form_valid(form)
+
+
+@sensitive_post_parameters('password1', 'password2')
+@never_cache
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def registro(request):
+    if request.user.is_authenticated:
+        return redirect('core:home')
+    siguiente = request.POST.get('next', '') if request.method == 'POST' else request.GET.get('next', '')
+    if not url_has_allowed_host_and_scheme(
+        siguiente, allowed_hosts={request.get_host()}, require_https=request.is_secure(),
+    ):
+        siguiente = ''
+    form = RegistroClienteForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        try:
+            form.save()
+        except ValidationError as error:
+            if hasattr(error, 'error_dict'):
+                for campo, errores in error.error_dict.items():
+                    destino = campo if campo in form.fields else None
+                    for detalle in errores:
+                        form.add_error(destino, detalle)
+            else:
+                form.add_error(None, error)
+        except IntegrityError:
+            # Otra solicitud pudo registrar el nombre después de validar el formulario.
+            if not Usuario.objects.filter(username=form.cleaned_data['username']).exists():
+                raise
+            form.add_error('username', 'Este nombre de usuario ya está en uso.')
+        else:
+            messages.success(request, 'Tu cuenta de cliente está lista. Inicia sesión para continuar.')
+            destino = reverse('seguridad:login')
+            if siguiente:
+                destino += '?' + urlencode({'next': siguiente})
+            return redirect(destino)
+    return render(request, 'seguridad/registro.html', {'form': form, 'next': siguiente})
